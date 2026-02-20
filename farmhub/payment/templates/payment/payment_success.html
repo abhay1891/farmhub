@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Out for Delivery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .delivery-container {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress {
+      width: 75%; /* Adjust this value to reflect the delivery progress */
+      height: 10px;
+      background-color: #4caf50;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .status-text {
+      font-size: 18px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .details {
+      text-align: left;
+      font-size: 14px;
+      color: #777;
+    }
+
+    .details p {
+      margin: 5px 0;
+    }
+
+    .button {
+      background-color: #4caf50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="delivery-container">
+    <h1>Product Out for Delivery</h1>
+    <div class="progress-bar">
+      <div class="progress"></div>
+    </div>
+    <div class="status-text">Your product is on its way!</div>
+    <div class="details">
+      <p><strong>Order ID:</strong> #123456</p>
+      <p><strong>Estimated Delivery:</strong> Today by 8:00 PM</p>
+      <p><strong>Delivery Address:</strong> 123 Main St, City, Country</p>
+    </div>
+    <button class="button">Track Order</button>
+  </div>
+</body>
+</html>

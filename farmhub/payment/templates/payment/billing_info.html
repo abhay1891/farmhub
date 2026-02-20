@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Billing Info</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Enter Your Payment Info...</p>
+        </div>
+    </div>
+</header>
+<br/>
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <!-- Order Summary Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    Order Summary
+                </div>
+                <div class="card-body">
+                    {% for product in cart_products %}
+                        <div>
+                            <strong>{{ product.name }}</strong>: ₹{{ product.price }}  
+                            <br/>
+                            <small>Quantity: 
+                            {% for key, value in quantities.items %}
+                                {% if key == product.id|slugify %}
+                                    {{ value }}
+                                {% endif %}
+                            {% endfor %}</small>
+                        </div>
+                        <hr/>
+                    {% endfor %}
+                    <div>
+                        <strong>Total: ₹{{ totals }}</strong>
+                    </div>
+                    <br/>
+                    <a href="{% url 'cart_summary' %}" class="btn btn-sm btn-outline-secondary">Update Items</a>
+                </div>
+            </div>
+
+            <!-- Shipping Info Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    Shipping Info
+                </div>
+                <div class="card-body">
+                    <p>Name: {{ shipping_info.shipping_full_name }}</p>
+                    <p>Email: {{ shipping_info.shipping_email }}</p>
+                    <p>Address 1: {{ shipping_info.shipping_address1 }}</p>
+                    <p>Address 2: {{ shipping_info.shipping_address2 }}</p>
+                    <p>City: {{ shipping_info.shipping_city }}</p>
+                    <p>State: {{ shipping_info.shipping_state }}</p>
+                    <p>Zipcode: {{ shipping_info.shipping_zipcode }}</p>
+                    <p>Country: {{ shipping_info.shipping_country }}</p>
+                    <br/>
+                    <a href="{% url 'checkout' %}" class="btn btn-outline-secondary">Update Shipping</a>
+                </div>
+            </div>
+
+            <!-- Billing Info Form Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    Billing Info
+                </div>
+                <div class="card-body">
+                    <form id="billing-form" method="POST" action="{% url 'process_order' %}">
+                        {% csrf_token %}
+                        {{ billing_form.as_p }}
+                        <br/>
+                        <button type="button" class="btn btn-secondary" id="pay-now-button">
+                            Pay Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Razorpay Payment Form (Initially hidden) -->
+            <div id="razorpay-payment-form" style="display: none;">
+                <h2>Pay with Razorpay</h2>
+                <form action="{% url 'payment_success' %}" method="POST" id="razorpay-form">
+                  {% csrf_token %}
+                  <script
+                  src="https://checkout.razorpay.com/v1/checkout.js"
+                  data-key="rzp_test_Jw5ZjzG0bQCxyM" <!-- Replace with your Razorpay key -->
+                  data-amount="{{ amount_in_paise }}" <!-- Amount in paise (dynamic value) -->
+                  data-currency="INR"
+                  data-order_id="{{ razorpay_order_id }}" <!-- Dynamic Razorpay order ID -->
+                  data-buttontext="Pay with Razorpay"
+                  data-name="Agricart"
+                  data-description="Book Order"
+                  data-image="https://example.com/your_logo.png" <!-- Replace with your logo URL -->
+                  data-prefill.name="{{ shipping_info.shipping_full_name }}"
+                  data-prefill.email="{{ shipping_info.shipping_email }}"
+                  data-theme.color="#F37254">
+              </script>
+                    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+  // Trigger Razorpay Payment Gateway on 'Pay Now' button click
+  document.getElementById('pay-now-button').onclick = function() {
+      // Show Razorpay payment form
+      document.getElementById('razorpay-payment-form').style.display = 'block';
+      
+      // Hide the billing form
+      document.getElementById('billing-form').style.display = 'none';
+  };
+
+  // Razorpay Payment Success Handling
+  window.addEventListener('load', function() {
+      const razorpayForm = document.getElementById('razorpay-form');
+      const paymentIdField = document.getElementById('razorpay_payment_id');
+      const signatureField = document.getElementById('razorpay_signature');
+
+      // Initialize Razorpay Checkout
+      var options = {
+          "key": "rzp_test_Jw5ZjzG0bQCxyM", // Replace with your Razorpay key
+          "amount": "{{ amount }}", // Amount in paise
+          "currency": "INR",
+          "name": "Agricart",
+          "description": "Book Order",
+          "image": "https://example.com/your_logo.png",
+          "order_id": "{{ razorpay_order_id }}", // Pass the order ID
+          "handler": function (response) {
+              // Set the payment ID and signature
+              paymentIdField.value = response.razorpay_payment_id;
+              signatureField.value = response.razorpay_signature;
+
+              // Submit the form
+              razorpayForm.submit();
+          },
+          "modal": {
+              "ondismiss": function() {
+                  // Handle the case when the user closes the modal
+                  alert('Payment process was cancelled.');
+              }
+          }
+      };
+
+      var rzp1 = new Razorpay(options);
+      document.getElementById('pay-now-button').onclick = function(e) {
+          rzp1.open();
+          e.preventDefault();
+      }
+  });
+</script>
+{% endblock %}
