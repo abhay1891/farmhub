@@ -17,3 +17,4 @@ tzdata==2023.3
 urllib3==2.2.2
 whitenoise==6.6.0
 razorpay
+dj-database-url

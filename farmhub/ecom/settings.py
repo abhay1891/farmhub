@@ -79,15 +79,32 @@ TEMPLATES = [
 WSGI_APPLICATION = 'ecom.wsgi.application'
 
 
+# -----------------------------------------------------------------------
 # Database
-# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
+# Set DATABASE_URL env var on Vercel to use PostgreSQL (e.g. Neon).
+# Falls back to local SQLite for development.
+# -----------------------------------------------------------------------
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if DATABASE_URL:
+    import dj_database_url
+    DATABASES = {
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+
+# -----------------------------------------------------------------------
+# Sessions — signed cookies require no database writes, safe on Vercel.
+# Switch to 'django.contrib.sessions.backends.db' when using PostgreSQL.
+# -----------------------------------------------------------------------
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 
 # Password validation
